@@ -1,0 +1,130 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isSuperAdmin() {
+      return isAuthenticated()
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'SUPER_ADMIN';
+    }
+
+    // 사이트 설정: 공개 읽기, 관리자만 수정
+    match /site_settings/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 퀵배너: 활성화된 것만 공개 읽기, 관리자만 수정
+    match /quick_banners/{bannerId} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // 프로그램: 공개 읽기, 관리자만 수정
+    match /programs/{programId} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      match /external_links/{linkId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    // 강사: 공개 읽기, 관리자만 수정
+    match /instructors/{instructorId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 게시판: 공개 읽기, 관리자만 수정
+    match /posts/{postId} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      match /attachments/{attachmentId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    // 영상: 공개 읽기, 관리자만 수정
+    match /videos/{videoId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 후기: 승인된 것만 공개 읽기, 관리자만 수정
+    match /reviews/{reviewId} {
+      allow read: if resource.data.isApproved == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // 워크톤: 공개 읽기, 관리자만 수정
+    match /workathons/{workathonId} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      // 참가 신청: 누구나 생성, 관리자만 열람/수정
+      match /registrations/{regId} {
+        allow create: if true;
+        allow read, update, delete: if isAdmin();
+      }
+    }
+
+    // FAQ: 활성화된 것만 공개 읽기
+    match /faq/{faqId} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // 문의: 누구나 생성, 관리자만 열람/수정
+    match /inquiries/{inquiryId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // 갤러리: 공개된 앨범만 읽기
+    match /gallery/{albumId} {
+      allow read: if resource.data.isPublished == true || isAdmin();
+      allow write: if isAdmin();
+
+      match /photos/{photoId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    // 파트너: 활성화된 것만 공개 읽기
+    match /partners/{partnerId} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // 연혁: 공개 읽기
+    match /history/{entryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 수료증: 공개 읽기 (번호 조회용)
+    match /certificates/{certId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 관리자: 최고 관리자만 관리
+    match /admins/{adminId} {
+      allow read: if isAdmin();
+      allow write: if isSuperAdmin();
+    }
+  }
+}
