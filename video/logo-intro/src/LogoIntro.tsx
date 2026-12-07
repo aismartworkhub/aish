@@ -5,13 +5,14 @@ import {
   continueRender,
   delayRender,
   interpolate,
+  spring,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
 // Noto Sans KR 글꼴 파일을 프로젝트에 묶어 둡니다(인터넷 없이도 렌더링됨)
 import '@fontsource/noto-sans-kr/400.css';
 import '@fontsource/noto-sans-kr/700.css';
-import {COLORS, SCENES, SUBTITLE, TEXT, TRANSITION} from './config';
+import {COLORS, LOGO_SLIDE, SCENES, SUBTITLE, TEXT, TRANSITION} from './config';
 
 const fontFamily = '"Noto Sans KR", sans-serif';
 
@@ -38,9 +39,24 @@ export const LogoIntro: React.FC = () => {
         // → 두 글자가 겹쳐 보이지 않음. 첫 문구는 처음부터 보임
         const fadeIn = scene.from === 0 ? 1 : interpolate(frame, [scene.from + t / 2, scene.from + t], [0, 1], {...clamp, easing: ease});
         const fadeOut = next ? interpolate(frame, [next.from, next.from + t / 2], [1, 0], {...clamp, easing: ease}) : 1;
-        const opacity = Math.min(fadeIn, fadeOut);
+        let opacity = Math.min(fadeIn, fadeOut);
+        let transform = `scale(${1 - (1 - fadeIn) * TRANSITION.zoom + (1 - fadeOut) * TRANSITION.zoom})`;
+
+        if (scene.slide) {
+          // 왼쪽에서 미끄러져 들어와 살짝 통통 튀며 자리 잡음
+          // 이전 문구가 다 사라진 뒤(바뀌는 시간의 절반 뒤)에 출발 → 글자가 겹치지 않음
+          const start = scene.from === 0 ? 0 : scene.from + t / 2;
+          const s = spring({
+            frame: frame - start,
+            fps,
+            durationInFrames: LOGO_SLIDE.seconds * fps,
+            config: {damping: LOGO_SLIDE.bounce, stiffness: 120, mass: 0.8},
+          });
+          const slideIn = interpolate(frame, [start, start + LOGO_SLIDE.fadeSeconds * fps], [0, 1], clamp);
+          opacity = Math.min(slideIn, fadeOut);
+          transform = `translateX(${(s - 1) * LOGO_SLIDE.distance}px)`;
+        }
         if (opacity <= 0) return null;
-        const scale = 1 - (1 - fadeIn) * TRANSITION.zoom + (1 - fadeOut) * TRANSITION.zoom;
         const isLast = !next;
 
         return (
@@ -55,7 +71,7 @@ export const LogoIntro: React.FC = () => {
                 color: COLORS.text,
                 letterSpacing: '-0.02em',
                 opacity,
-                transform: `scale(${scale})`,
+                transform,
               }}
             >
               {scene.text}
