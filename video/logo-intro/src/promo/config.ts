@@ -49,6 +49,14 @@ export const OUTRO = {
   seconds: 5,
 };
 
+// 배경음악: public/ 기준 파일 경로. 다른 곡으로 바꾸려면 파일을 넣고 경로만 바꾸면 됩니다('' 이면 음악 없음).
+// 지금 곡은 scripts/make_bgm.py 로 직접 만든 곡(80 BPM, 한 마디 3초 = 장면 전환과 맞춤)입니다.
+export const BGM = {
+  file: 'promo/bgm.wav',
+  volume: 0.8, // 0~1
+  fadeOutSeconds: 1, // 영상 끝에서 소리가 줄어드는 시간
+};
+
 export const PROMO_MOTION = {
   transitionSeconds: 0.4, // 장면이 바뀌는 데 걸리는 시간(앞 절반 사라짐, 뒤 절반 나타남)
   photoZoom: 0.12, // 장면 동안 사진이 확대되는 정도(0.12 = 12%)

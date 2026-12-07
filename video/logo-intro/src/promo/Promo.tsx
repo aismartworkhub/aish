@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AbsoluteFill,
+  Audio,
   Easing,
   Img,
   continueRender,
@@ -13,7 +14,7 @@ import {
 } from 'remotion';
 import '@fontsource/noto-sans-kr/400.css';
 import '@fontsource/noto-sans-kr/700.css';
-import {BRAND, INTRO, OUTRO, PRODUCTS, PROMO_COLORS, PROMO_MOTION} from './config';
+import {BGM, BRAND, INTRO, OUTRO, PRODUCTS, PROMO_COLORS, PROMO_MOTION} from './config';
 
 const fontFamily = '"Noto Sans KR", sans-serif';
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -155,9 +156,16 @@ export const Promo: React.FC = () => {
   const {fps} = useVideoConfig();
   const half = (PROMO_MOTION.transitionSeconds * fps) / 2;
 
+  const total = promoTotalSeconds * fps;
   let start = 0;
   return (
     <AbsoluteFill style={{backgroundColor: PROMO_COLORS.background, fontFamily}}>
+      {BGM.file ? (
+        <Audio
+          src={staticFile(BGM.file)}
+          volume={(f) => BGM.volume * interpolate(f, [total - BGM.fadeOutSeconds * fps, total], [1, 0], clamp)}
+        />
+      ) : null}
       {SCENES.map((scene, i) => {
         const from = start;
         const duration = scene.seconds * fps;

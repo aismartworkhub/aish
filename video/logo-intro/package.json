@@ -5,7 +5,8 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts LogoIntro out/logo-intro.mp4 --codec=h264",
-    "render:promo": "remotion render src/index.ts Promo out/moonlight-promo.mp4 --codec=h264"
+    "render:promo": "remotion render src/index.ts Promo out/moonlight-promo-bgm.mp4 --codec=h264",
+    "bgm": "python3 scripts/make_bgm.py"
   },
   "keywords": [],
   "author": "",
