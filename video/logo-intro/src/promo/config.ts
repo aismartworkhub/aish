@@ -24,6 +24,7 @@ export const INTRO = {seconds: 3};
 //    caption: 아래쪽 자막 / price: 가격('' 이면 안 나옴, 예: '4,500원')
 //    seconds: 장면 길이(초)
 //    box: 사진 틀 크기(px) / focus: 사진 중 틀 가운데에 올 지점('가로% 세로%')
+//    captionAt: 자막 위치 'bottom'(아래) 또는 'top'(위)
 export const PRODUCTS = [
   {
     image: 'promo/milk-bread.jpg',
@@ -32,14 +33,16 @@ export const PRODUCTS = [
     seconds: 6,
     box: {width: 940, height: 1000},
     focus: '40% 50%',
+    captionAt: 'bottom',
   },
   {
     image: 'promo/croissant.jpg',
     caption: '버터 72겹 크루아상',
     price: '',
     seconds: 6,
-    box: {width: 900, height: 1160},
+    box: {width: 980, height: 1260}, // 900x1160에서 약 9% 키움
     focus: '50% 55%',
+    captionAt: 'top',
   },
 ];
 

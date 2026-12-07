@@ -73,11 +73,12 @@ const ProductScene: React.FC<{frame: number; fps: number; duration: number; prod
   // 자막: 살짝 늦게 아래에서 올라오며 나타남
   const cStart = PROMO_MOTION.captionDelay * fps;
   const captionIn = interpolate(frame, [cStart, cStart + 0.5 * fps], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+  const top = product.captionAt === 'top';
 
   return (
     <AbsoluteFill>
-      {/* 사진: 둥근 모서리, 가운데(자막 자리만큼 살짝 위) */}
-      <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', paddingBottom: 260}}>
+      {/* 사진: 둥근 모서리, 가운데(자막 자리만큼 반대쪽으로 살짝 비켜서) */}
+      <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', ...(top ? {paddingTop: 300} : {paddingBottom: 260})}}>
         <div
           style={{
             width: product.box.width,
@@ -101,8 +102,10 @@ const ProductScene: React.FC<{frame: number; fps: number; duration: number; prod
         </div>
       </AbsoluteFill>
 
-      {/* 자막: 아래쪽, 큰 글씨, 어두운 박스(블러 없음) */}
-      <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 300}}>
+      {/* 자막: 큰 글씨, 어두운 박스(블러 없음). captionAt 에 따라 위 또는 아래 */}
+      <AbsoluteFill
+        style={{justifyContent: top ? 'flex-start' : 'flex-end', alignItems: 'center', ...(top ? {paddingTop: 250} : {paddingBottom: 300})}}
+      >
         <div
           style={{
             background: PROMO_COLORS.captionBox,
@@ -111,7 +114,7 @@ const ProductScene: React.FC<{frame: number; fps: number; duration: number; prod
             textAlign: 'center',
             maxWidth: 980,
             opacity: captionIn,
-            transform: `translateY(${(1 - captionIn) * 40}px)`,
+            transform: `translateY(${(1 - captionIn) * (top ? -40 : 40)}px)`, // 위 자막은 위에서 내려옴
           }}
         >
           <div style={{fontSize: PROMO_MOTION.captionSize, fontWeight: 700, color: PROMO_COLORS.captionText, lineHeight: 1.3}}>
