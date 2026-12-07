@@ -15,7 +15,7 @@ export const COLORS = {
 
 export const TEXT = {
   title: '달빛 베이커리',
-  subtitle: '오늘 갓 구운 빵',
+  subtitle: '매일 아침 7시 오픈',
   titleSize: 120, // px
   subtitleSize: 52, // px
   gap: 36, // 두 줄 사이 간격(px)
