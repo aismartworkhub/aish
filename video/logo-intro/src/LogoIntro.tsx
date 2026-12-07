@@ -5,6 +5,7 @@ import {
   continueRender,
   delayRender,
   interpolate,
+  spring,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
@@ -26,13 +27,17 @@ export const LogoIntro: React.FC = () => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
-  // 로고 글자: 아래에서 위로 올라오며 나타남
+  // 로고 글자: 왼쪽에서 미끄러져 들어와 살짝 통통 튀며 자리 잡음
   const tStart = TIMING.titleStart * fps;
-  const tEnd = (TIMING.titleStart + TIMING.titleDuration) * fps;
-  const titleProgress = interpolate(frame, [tStart, tEnd], [0, 1], {
+  const titleSpring = spring({
+    frame: frame - tStart,
+    fps,
+    durationInFrames: TIMING.titleDuration * fps,
+    config: {damping: TIMING.titleBounce, stiffness: 120, mass: 0.8},
+  });
+  const titleOpacity = interpolate(frame, [tStart, tStart + 0.3 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
-    easing: Easing.out(Easing.cubic),
   });
 
   // 부제: 천천히 페이드인
@@ -61,8 +66,8 @@ export const LogoIntro: React.FC = () => {
           fontWeight: 700,
           color: COLORS.title,
           letterSpacing: '-0.02em',
-          opacity: titleProgress,
-          transform: `translateY(${(1 - titleProgress) * TIMING.titleRise}px)`,
+          opacity: titleOpacity,
+          transform: `translateX(${(titleSpring - 1) * TIMING.titleSlide}px)`,
         }}
       >
         {TEXT.title}

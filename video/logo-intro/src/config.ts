@@ -8,9 +8,9 @@ export const VIDEO = {
 };
 
 export const COLORS = {
-  background: '#FFF8E7', // 크림색 배경
-  title: '#3B2A1A', // 로고 글자(진한 브라운)
-  subtitle: '#8A6A4A', // 부제 글자(연한 브라운)
+  background: '#3B4A7A', // 연한 남색 배경
+  title: '#FFF8E7', // 로고 글자(크림색)
+  subtitle: '#FFF8E7', // 부제 글자(크림색)
 };
 
 export const TEXT = {
@@ -24,8 +24,9 @@ export const TEXT = {
 // 단위: 초
 export const TIMING = {
   titleStart: 0, // 로고 글자 등장 시작
-  titleDuration: 1, // 아래→위로 올라오는 시간
-  titleRise: 120, // 몇 px 아래에서 올라올지
+  titleDuration: 1, // 왼쪽에서 미끄러져 들어와 자리 잡기까지 걸리는 시간
+  titleSlide: 700, // 몇 px 왼쪽에서 출발할지
+  titleBounce: 10, // 튀는 정도: 작을수록 더 통통 튐(8은 크게, 12~14는 아주 살짝, 200은 튀지 않음)
   subtitleStart: 2, // 부제 페이드인 시작
   subtitleDuration: 1.5, // 페이드인에 걸리는 시간(클수록 천천히)
 };
