@@ -664,12 +664,17 @@ const tabs = document.querySelectorAll('.tab');
 var go = function (id, push){
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('show', p.id === id));
   tabs.forEach(t => t.classList.toggle('on', t.dataset.p === id));
-  if (push !== false) history.replaceState(null, '', '#' + id);
-  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  // 앱 미리보기처럼 끼워진 창에서는 주소 바꾸기가 막힌다. 오류가 나도 맨 위로는 꼭 이동한다
+  if (push !== false) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
+  toTop();
 };
+function toTop() {
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  document.documentElement.scrollIntoView({ block: 'start', behavior: 'instant' }); // 바깥 창이 스크롤되는 경우
+}
 tabs.forEach(t => t.addEventListener('click', () => go(t.dataset.p)));
 const _go = go;
-go = function (id, push) { _go(id, push); const t = document.querySelector('.tab.on'); if (t) t.scrollIntoView({ inline: 'center', block: 'nearest' }); requestAnimationFrame(fitMocks); };
+go = function (id, push) { _go(id, push); const t = document.querySelector('.tab.on'); const bar = t && t.parentElement; if (bar) bar.scrollLeft = t.offsetLeft - (bar.clientWidth - t.offsetWidth) / 2; requestAnimationFrame(fitMocks); };
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.go); }));
 const PAGE_IDS = ["home","p1","p2","p3","p4","ap"];
 // 단계 바로가기 칩 등 같은 교안 안의 #단계 링크: 그 단계가 있는 탭을 열고 그 자리로 이동
